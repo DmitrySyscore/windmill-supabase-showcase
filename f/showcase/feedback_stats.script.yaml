@@ -1,0 +1,24 @@
+summary: Feedback summary
+description: |
+  Aggregates for the last N days: counts, average rating, breakdown by category
+  and status. A good candidate for a Schedule, or for a component in a
+  Windmill App.
+schema:
+  $schema: 'https://json-schema.org/draft/2020-12/schema'
+  type: object
+  order:
+    - supabase
+    - days
+  properties:
+    supabase:
+      type: object
+      format: resource-supabase
+      title: Supabase
+    days:
+      type: integer
+      title: Period, days
+      default: 30
+      min: 1
+      max: 365
+  required:
+    - supabase

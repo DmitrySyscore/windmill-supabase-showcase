@@ -1,0 +1,37 @@
+# Minimal local Windmill for the prototype.
+# UI: http://localhost:8000  (default login: admin@windmill.dev / changeme)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_DB: windmill
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  windmill:
+    image: ghcr.io/windmill-labs/windmill:main
+    restart: unless-stopped
+    # standalone = server + worker in a single container, enough for a prototype
+    environment:
+      DATABASE_URL: postgres://postgres:changeme@db/windmill?sslmode=disable
+      MODE: standalone
+      BASE_URL: http://localhost:8000
+      RUST_LOG: info
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - worker_cache:/tmp/windmill/cache
+
+volumes:
+  db_data:
+  worker_cache:

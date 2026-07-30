@@ -1,0 +1,55 @@
+summary: List feedback
+description: |
+  Query `public.feedback` with filters on status, category, minimum rating and
+  a substring of the message. The result is easiest to read in the Table tab.
+schema:
+  $schema: 'https://json-schema.org/draft/2020-12/schema'
+  type: object
+  order:
+    - supabase
+    - status
+    - category
+    - min_rating
+    - search
+    - limit
+  properties:
+    supabase:
+      type: object
+      format: resource-supabase
+      title: Supabase
+    status:
+      type: string
+      title: Status
+      description: Empty — all statuses
+      enum:
+        - new
+        - in_review
+        - resolved
+        - spam
+    category:
+      type: string
+      title: Category
+      description: Empty — all categories
+      enum:
+        - bug
+        - feature
+        - question
+        - other
+    min_rating:
+      type: integer
+      title: Minimum rating
+      default: 1
+      min: 1
+      max: 5
+    search:
+      type: string
+      title: Full-text search
+      placeholder: substring of the message
+    limit:
+      type: integer
+      title: Row limit
+      default: 50
+      min: 1
+      max: 500
+  required:
+    - supabase

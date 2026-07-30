@@ -1,0 +1,6 @@
+# The secret variable referenced by supabase.resource.yaml.
+# wmill.yaml sets skipSecrets: true by default, so secrets are not pushed —
+# it is better to set the value once in the UI (Variables -> Add variable).
+value: <service_role key from Supabase -> Project Settings -> API>
+is_secret: true
+description: Supabase service_role key (never exposed to users)

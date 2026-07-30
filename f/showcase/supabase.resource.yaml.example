@@ -1,0 +1,10 @@
+# The "everything as code" option: drop the .example suffix, fill in your own
+# values and run `wmill sync push`. The resource path becomes f/showcase/supabase.
+#
+# The recommended option to start with is creating the resource in the UI:
+# Resources -> Add resource -> Supabase.
+value:
+  url: https://<project-ref>.supabase.co
+  key: $var:f/showcase/supabase_service_key
+description: Supabase project of the showcase prototype
+resource_type: supabase

@@ -1,0 +1,69 @@
+summary: Create feedback
+description: |
+  Takes user input from the auto-generated form and stores a row in the
+  `public.feedback` table in Supabase.
+schema:
+  $schema: 'https://json-schema.org/draft/2020-12/schema'
+  type: object
+  order:
+    - supabase
+    - name
+    - email
+    - category
+    - rating
+    - message
+    - subscribe
+    - metadata
+  properties:
+    supabase:
+      type: object
+      format: resource-supabase
+      title: Supabase
+      description: Resource holding the project url and the service_role key
+    name:
+      type: string
+      title: Name
+      description: How should we address you
+      placeholder: John Doe
+      minLength: 1
+    email:
+      type: string
+      format: email
+      title: Email
+      description: Optional, only needed to subscribe to a reply
+      placeholder: john@example.com
+    category:
+      type: string
+      title: Category
+      default: other
+      enum:
+        - bug
+        - feature
+        - question
+        - other
+    rating:
+      type: integer
+      title: Rating
+      description: 1 — terrible, 5 — excellent
+      default: 5
+      min: 1
+      max: 5
+    message:
+      type: string
+      title: Message
+      description: Free-form text
+      placeholder: Tell us what happened...
+      minLength: 1
+    subscribe:
+      type: boolean
+      title: Subscribe to a reply
+      default: false
+    metadata:
+      type: object
+      title: Extra data
+      description: Arbitrary JSON, stored in the metadata column
+      default: {}
+  required:
+    - supabase
+    - name
+    - message

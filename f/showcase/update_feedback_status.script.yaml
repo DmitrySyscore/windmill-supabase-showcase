@@ -1,0 +1,43 @@
+summary: Update feedback status
+description: Changes status/priority of a row in `public.feedback` by id.
+schema:
+  $schema: 'https://json-schema.org/draft/2020-12/schema'
+  type: object
+  order:
+    - supabase
+    - id
+    - status
+    - priority
+    - note
+  properties:
+    supabase:
+      type: object
+      format: resource-supabase
+      title: Supabase
+    id:
+      type: string
+      format: uuid
+      title: Feedback ID
+    status:
+      type: string
+      title: New status
+      default: in_review
+      enum:
+        - new
+        - in_review
+        - resolved
+        - spam
+    priority:
+      type: string
+      title: Priority
+      enum:
+        - low
+        - normal
+        - high
+    note:
+      type: string
+      title: Note
+      description: Stored in metadata.note
+  required:
+    - supabase
+    - id

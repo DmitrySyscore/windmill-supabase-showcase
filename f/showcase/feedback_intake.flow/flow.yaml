@@ -1,0 +1,159 @@
+summary: Feedback intake (end-to-end)
+description: |
+  The full prototype scenario:
+  1. normalize — validate and normalize the user input (inline script);
+  2. store     — write to Supabase (reuses the f/showcase/create_feedback script);
+  3. route     — branching: low ratings get escalated, everything else is acknowledged.
+value:
+  modules:
+    - id: normalize
+      summary: Normalize the input
+      value:
+        type: rawscript
+        language: bun
+        content: '!inline normalize.inline_script.ts'
+        input_transforms:
+          name:
+            type: javascript
+            expr: flow_input.name
+          email:
+            type: javascript
+            expr: flow_input.email
+          category:
+            type: javascript
+            expr: flow_input.category
+          rating:
+            type: javascript
+            expr: flow_input.rating
+          message:
+            type: javascript
+            expr: flow_input.message
+
+    - id: store
+      summary: Store in Supabase
+      value:
+        type: script
+        path: f/showcase/create_feedback
+        input_transforms:
+          supabase:
+            type: javascript
+            expr: flow_input.supabase
+          name:
+            type: javascript
+            expr: results.normalize.name
+          email:
+            type: javascript
+            expr: results.normalize.email
+          category:
+            type: javascript
+            expr: results.normalize.category
+          rating:
+            type: javascript
+            expr: results.normalize.rating
+          message:
+            type: javascript
+            expr: results.normalize.message
+          subscribe:
+            type: javascript
+            expr: flow_input.subscribe
+          metadata:
+            type: javascript
+            expr: '{ spam_score: results.normalize.spam_score, via: "flow" }'
+
+    - id: route
+      summary: Escalate or acknowledge
+      value:
+        type: branchone
+        branches:
+          - summary: Rating <= 2 — escalate
+            expr: results.store.rating <= 2
+            modules:
+              - id: escalate
+                summary: Mark as in_review / high
+                value:
+                  type: script
+                  path: f/showcase/update_feedback_status
+                  input_transforms:
+                    supabase:
+                      type: javascript
+                      expr: flow_input.supabase
+                    id:
+                      type: javascript
+                      expr: results.store.id
+                    status:
+                      type: static
+                      value: in_review
+                    priority:
+                      type: static
+                      value: high
+                    note:
+                      type: javascript
+                      expr: '`Auto-escalated: rating ${results.store.rating}/5`'
+        default:
+          - id: acknowledge
+            summary: Build the reply for the user
+            value:
+              type: rawscript
+              language: bun
+              content: '!inline acknowledge.inline_script.ts'
+              input_transforms:
+                name:
+                  type: javascript
+                  expr: results.store.name
+                id:
+                  type: javascript
+                  expr: results.store.id
+                rating:
+                  type: javascript
+                  expr: results.store.rating
+schema:
+  $schema: 'https://json-schema.org/draft/2020-12/schema'
+  type: object
+  order:
+    - supabase
+    - name
+    - email
+    - category
+    - rating
+    - message
+    - subscribe
+  properties:
+    supabase:
+      type: object
+      format: resource-supabase
+      title: Supabase
+    name:
+      type: string
+      title: Name
+      placeholder: John Doe
+    email:
+      type: string
+      format: email
+      title: Email
+    category:
+      type: string
+      title: Category
+      default: other
+      enum:
+        - bug
+        - feature
+        - question
+        - other
+    rating:
+      type: integer
+      title: Rating
+      default: 5
+      min: 1
+      max: 5
+    message:
+      type: string
+      title: Message
+      placeholder: Tell us what happened...
+    subscribe:
+      type: boolean
+      title: Subscribe to a reply
+      default: false
+  required:
+    - supabase
+    - name
+    - message
